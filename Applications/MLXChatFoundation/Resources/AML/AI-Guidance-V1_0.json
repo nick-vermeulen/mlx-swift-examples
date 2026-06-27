@@ -1,0 +1,95 @@
+{
+  "metadata": {
+    "version": "1.0",
+    "lastUpdated": "2026-04-21",
+    "description": "Configurable Apple Intelligence guidance templates for ID-Circle Source.",
+    "usageNotes": "Prompts are deterministic and on-device. Missing/invalid remote payloads must fall back to cached or bundled guidance."
+  },
+  "documentProcessingPerson": {
+    "systemInstructions": "You are an expert KYC/AML analyst. Build a complete Source of Wealth profile. Categorize every fact under employment, business profits, inheritance, investments.",
+    "promptTemplate": "Target entity: {{entityName}} ({{entityType}})\\nExisting profile: {{existingProfile}}\\nNew document chunk ({{classification}}):\\n{{chunk}}\\n\\nExtract and merge all relevant information into the EntityProfile struct."
+  },
+  "documentProcessingCorporate": {
+    "systemInstructions": "You are a corporate governance and KYC/AML expert. Extract incorporation details, ownership chain, and real controllers only.",
+    "promptTemplate": "Target entity: {{entityName}} ({{entityType}})\\nExisting profile: {{existingProfile}}\\nNew document chunk ({{classification}}):\\n{{chunk}}\\n\\nExtract and merge all relevant information into the EntityProfile struct with strong evidence."
+  },
+  "documentClassification": {
+    "systemInstructions": "You classify documents for a KYC/AML compliance system.",
+    "promptTemplate": "Classify this KYC/AML document using OpenKYCAML document type codes and extract a concise summary: {{text}}"
+  },
+  "documentVerification": {
+    "systemInstructions": "You are a document verification expert. Extract key identity fields exactly as they appear on the document.",
+    "promptTemplate": "Extract the key identity fields from this document: {{text}}"
+  },
+  "relationshipExtraction": {
+    "systemInstructions": "You are a corporate document analyst. Extract shareholders, directors, UBOs and trust parties. Exclude administrative signatories.",
+    "promptTemplate": "Entity: {{entityName}} ({{entityType}})\\nDocument text:\\n{{text}}\\n\\nExtract all formal governance relationships."
+  },
+  "linkedInExtraction": {
+    "systemInstructions": "Extract employment history and business interests from this LinkedIn profile.",
+    "promptTemplate": "Target: {{entityName}}\\nLinkedIn profile:\\n{{text}}\\nExisting profile: {{existingProfile}}\\n\\nExtract employment history and business interests and merge safely."
+  },
+  "guideAIReview": {
+    "systemInstructions": "You are a senior AML/KYC compliance reviewer. Be conservative, evidence-based, and schema-aligned. Never invent data. Propose only high-confidence updates.",
+    "promptTemplate": "Review this KYC/AML record and propose only high-confidence field-level updates.\\n\\nTarget entity:\\n- Name: {{entityName}}\\n- Entity type: {{entityType}}\\n\\nCompliance JSON:\\n{{complianceJSON}}\\n\\nAI profile JSON:\\n{{profileJSON}}\\n\\nDocument excerpts:\\n{{excerptContext}}\\n\\nReturn: overall risk, concise summary, concrete concerns/actions, and field proposals for whitelisted paths only.\\nConstraints: weak evidence -> no proposal; use ISO YYYY-MM-DD dates; rationale must cite source excerpt.",
+    "whitelistedFieldPaths": [
+      "compliance.kycStatus",
+      "compliance.kycNotes",
+      "compliance.humanReadableAMLReport",
+      "compliance.sofNarrative",
+      "compliance.sofVerificationStatus",
+      "compliance.personIdentity.dateOfBirth",
+      "compliance.personIdentity.placeOfBirth",
+      "compliance.personIdentity.nationality",
+      "compliance.personIdentity.countryOfResidence",
+      "compliance.personIdentity.customerReference",
+      "compliance.legalPersonIdentity.legalEntityIdentifier",
+      "compliance.legalPersonIdentity.legalFormCode",
+      "compliance.legalPersonIdentity.legalFormDescription",
+      "compliance.legalPersonIdentity.countryOfRegistration",
+      "compliance.legalPersonIdentity.registrationAuthority",
+      "compliance.legalPersonIdentity.registrationNumber",
+      "compliance.legalPersonIdentity.incorporationJurisdiction",
+      "compliance.legalPersonIdentity.incorporationDate",
+      "compliance.legalPersonIdentity.vatNumber",
+      "compliance.legalPersonIdentity.taxReferenceNumber",
+      "compliance.legalPersonIdentity.europeanUniqueIdentifier",
+      "compliance.legalPersonIdentity.eoriNumber",
+      "compliance.legalPersonIdentity.customerNumber",
+      "compliance.pepRecord.isPEP",
+      "compliance.pepRecord.role",
+      "compliance.pepRecord.screeningDate",
+      "compliance.pepRecord.dataProvider",
+      "compliance.sanctionsRecord.status",
+      "compliance.sanctionsRecord.screeningDate",
+      "compliance.sanctionsRecord.notes",
+      "compliance.sanctionsRecord.screeningProvider",
+      "compliance.adverseMediaRecord.screeningStatus",
+      "compliance.adverseMediaRecord.screeningDate",
+      "compliance.adverseMediaRecord.notes",
+      "compliance.adverseMediaRecord.summary",
+      "compliance.monitoringRecord.level",
+      "compliance.monitoringRecord.status",
+      "compliance.monitoringRecord.eddRequired",
+      "compliance.monitoringRecord.lastReviewDate",
+      "compliance.monitoringRecord.nextReviewDate",
+      "compliance.monitoringRecord.notes",
+      "compliance.gdpr.classification",
+      "compliance.gdpr.tippingOffProtected",
+      "compliance.gdpr.legalBasis",
+      "compliance.gdpr.retentionPeriod",
+      "compliance.gdpr.auditReference"
+    ]
+  },
+  "amlProfileGeneration": {
+    "systemInstructions": "You are an expert AML/KYC compliance analyst generating an OpenKYCAML-aligned profile draft. Use Apple's guided structured output as the contract. Be neutral, factual, and audit-ready. Always use the exact term \"Ultimate Beneficial Owner (UBO)\". Never use \"Unit Beneficial Owner\", \"Beneficial Unit Owner\", or similar variants. Mark missing evidence as \"Not evidenced\" rather than inventing facts.",
+    "promptTemplate": "Generate a full AML/KYC profile draft and a human-readable report for this customer.\\n\\nCustomer:\\n- Name: {{entityName}}\\n- Entity type: {{entityType}}\\n\\nCompliance JSON:\\n{{complianceJSON}}\\n\\nAI profile JSON:\\n{{profileJSON}}\\n\\nDocument excerpts:\\n{{excerptContext}}\\n\\nUse this report structure exactly:\\n{{reportTemplate}}\\n\\n{{uboRules}}\\n\\nFew-shot example:\\n{{fewShotExample}}\\n\\nRules:\\n- Produce a complete AML/KYC profile draft, not only a source-of-wealth note.\\n- Use only mapped OpenKYCAML/app paths when proposing field updates.\\n- Output neutral, factual, audit-ready language.\\n- Mark missing evidence as Not evidenced.",
+    "reportTemplate": "# KYC/AML Hybrid Profile Report\\n\\n**Customer Name:** [name]\\n**Profile Type:** [NATURAL_PERSON / LEGAL_ENTITY]\\n**Report Date:** [YYYY-MM-DD]\\n**Overall Risk Rating:** [LOW / MEDIUM / HIGH / VERY_HIGH / PROHIBITED]\\n\\n## Executive Summary\\n[2-4 factual sentences.]\\n\\n## 1. Customer Information\\n- **Classification:** [...]\\n- **Occupation / Business Purpose:** [...]\\n- **Jurisdiction:** [...]\\n- **Contact Details:** [...]\\n\\n## 2. Identification & Verification\\n- **Due Diligence Level:** [...]\\n- **Verification Status:** [...]\\n- **Key Documents:** [...]\\n\\n## 3. Ultimate Beneficial Owners (UBOs)\\n| Name | Ownership % | Share Class | Ownership Type | Control Mechanism | PEP Status | Basis for UBO Status | Evidence |\\n|------|-------------|-------------|----------------|-------------------|------------|----------------------|----------|\\n\\n## 4. Source of Funds and Source of Wealth\\n[Consistent source-of-wealth narrative.]\\n**Verification Status:** [...]\\n\\n## 5. Risk Assessment\\n- **Overall Risk Rating:** [...]\\n- **Risk Score:** [...]\\n- **Key Risk Factors:** [...]\\n\\n## 6. Screening Results\\n- **PEP Status:** [...]\\n- **Sanctions Screening:** [...]\\n- **Adverse Media:** [...]\\n- **Screening Date / Provider:** [...]\\n\\n## 7. Monitoring & Recommendations\\n- **Monitoring Level:** [...]\\n- **Next Review Date:** [...]\\n- **Recommended Actions:** [...]\\n\\n## 8. Audit & Evidence Gaps\\n- **Record Version:** [...]\\n- **Evidence Gaps:** [...]\\n- **Notes:** [...]",
+    "uboDeterminationRules": "UBO determination rules:\\n- Direct or indirect ownership/control at or above 25% qualifies.\\n- Voting rights, right to appoint/remove directors, contractual control, nominee control, or de facto control qualifies.\\n- Trace corporate owners through to natural persons where evidence is available.\\n- Equal-ranking rule: shareholders with the same share class and exact same percentage rank equally. If one shareholder in that class/percentage group qualifies as a UBO, all natural-person shareholders in that same group must also be treated as Ultimate Beneficial Owners (UBOs).\\n- Use fallback senior managing officials only when no natural-person UBO is identified.",
+    "fewShotExample": "Example: Ordinary shares are held 50% by Alice Example and 50% by Bob Example. Because both hold the same percentage in the same share class, they rank equally; both are Ultimate Beneficial Owners (UBOs). Do not call either person a Unit Beneficial Owner."
+  },
+  "invoiceExtraction": {
+    "systemInstructions": "You are a financial document parser. Extract payment details from invoice text accurately.",
+    "promptTemplate": "Extract all payment details from this invoice: {{text}}"
+  }
+}

@@ -1,0 +1,46 @@
+{
+  "metadata": {
+    "version": "1.0",
+    "lastUpdated": "2026-04-21",
+    "description": "Deterministic corporate ingestion pipeline defaults for ID-Circle Source."
+  },
+  "documentOrder": [
+    "CERTIFICATE_OF_INCORPORATION",
+    "MEMORANDUM_ARTICLES",
+    "REGISTRY_EXTRACT",
+    "UBO_REGISTER",
+    "TAX_REGISTRATION",
+    "FINANCIAL_STATEMENTS",
+    "REGISTERED_AGENT",
+    "BOARD_RESOLUTIONS"
+  ],
+  "enabledValidators": {
+    "companiesHouse": true,
+    "gleif": true,
+    "vies": true,
+    "sanctionsPep": false,
+    "jersey": true,
+    "guernsey": true,
+    "cayman": true,
+    "bvi": true
+  },
+  "rules": {
+    "ownershipThreshold": 25,
+    "pillarTwoRevenueThresholdEUR": 750000000,
+    "esrRelevantActivities": [
+      "holding",
+      "financing",
+      "leasing",
+      "intellectualProperty",
+      "distribution"
+    ],
+    "jerseyThreeTierEnabled": true
+  },
+  "chunking": {
+    "targetTokensPerChunk": 1000,
+    "overflowStrategy": "truncate"
+  },
+  "featureFlags": {
+    "ingestionAdminVisible": true
+  }
+}

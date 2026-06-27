@@ -1,0 +1,1327 @@
+{
+  "metadata": {
+    "version": "1.6",
+    "lastUpdated": "2026-04-21",
+    "description": "Global company registry catalog for iOS/Android app (Firebase Remote Config). Adds regulatory/listed sources plus IBAN and bank/payment verification sources with Apple Intelligence extraction guidance. Backward-compatible superset of v1.5.",
+    "usageNotes": "For live lookups, always use searchUrl when present; treat officialSite as informational fallback only. Preferred flow: official registries -> regulatory/listed checks -> IBAN/bank/payment checks -> aggregators -> corporate intel -> OSINT. Use extractionGuidance to build schema-aligned on-device Apple Intelligence prompts. IBAN validation is advisory and must remain non-blocking."
+  },
+  "registries": [
+    {
+      "isoCode": "GB",
+      "jurisdiction": "United Kingdom",
+      "name": "Companies House",
+      "tags": [
+        "official",
+        "kyb",
+        "ubo",
+        "api"
+      ],
+      "officialSite": "https://www.gov.uk/government/organisations/companies-house",
+      "searchUrl": "https://find-and-update.company-information.service.gov.uk/",
+      "apiAvailable": true,
+      "apiDetails": {
+        "baseUrl": "https://api.company-information.service.gov.uk/",
+        "docsUrl": "https://developer.company-information.service.gov.uk/",
+        "authType": "API key (basic auth)",
+        "endpoints": {
+          "companyProfile": "/company/{company_number}",
+          "psc": "/company/{company_number}/persons-with-significant-control"
+        },
+        "realTime": true,
+        "cost": "Free (public data)",
+        "notes": "Streaming API available."
+      },
+      "notes": "PSC register is the public BO register.",
+      "linkedRegulatorySource": "gb-fca-financial-services-register"
+    },
+    {
+      "isoCode": "IE",
+      "jurisdiction": "Ireland",
+      "name": "Companies Registration Office (CRO) + RBO",
+      "tags": [
+        "official",
+        "kyb",
+        "ubo"
+      ],
+      "officialSite": "https://www.cro.ie/",
+      "searchUrl": "https://core.cro.ie/search",
+      "apiAvailable": true,
+      "apiDetails": {
+        "baseUrl": "https://services.cro.ie/",
+        "docsUrl": "https://services.cro.ie/",
+        "authType": "None (open services)",
+        "endpoints": {
+          "search": "Company search and details"
+        },
+        "realTime": true,
+        "cost": "Free for basic queries",
+        "notes": "RBO at rbo.gov.ie for beneficial ownership filings (separate access)."
+      },
+      "notes": "Separate RBO portal for beneficial ownership."
+    },
+    {
+      "isoCode": "SG",
+      "jurisdiction": "Singapore",
+      "name": "ACRA",
+      "tags": [
+        "official",
+        "kyb",
+        "api"
+      ],
+      "officialSite": "https://www.acra.gov.sg/",
+      "searchUrl": "https://www.acra.gov.sg/",
+      "apiAvailable": true,
+      "apiDetails": {
+        "baseUrl": "https://bizfile.gov.sg/apimarketplace",
+        "docsUrl": "https://bizfile.gov.sg/apimarketplace",
+        "authType": "Subscription/API key",
+        "endpoints": {
+          "businessProfile": "Entity info, financials, filings, registrable controllers"
+        },
+        "realTime": true,
+        "cost": "Paid/subscription",
+        "notes": "Includes registrable controllers (BO-equivalent) data."
+      },
+      "notes": "API Marketplace for detailed access including controllers."
+    },
+    {
+      "isoCode": "AU",
+      "jurisdiction": "Australia",
+      "name": "ASIC",
+      "tags": [
+        "official",
+        "kyb"
+      ],
+      "officialSite": "https://asic.gov.au/",
+      "searchUrl": "https://asic.gov.au/online-services/search-asic-s-registers/",
+      "apiAvailable": true,
+      "apiDetails": {
+        "baseUrl": "ASIC intermediary APIs",
+        "docsUrl": "ASIC developer portal (intermediaries)",
+        "authType": "For software providers",
+        "endpoints": "Register data access",
+        "realTime": false,
+        "cost": "Varies",
+        "notes": "Public uses web + ABN Lookup. BO registry planned but not yet centralised."
+      },
+      "notes": "Web search primary; bulk datasets available."
+    },
+    {
+      "isoCode": "CA",
+      "jurisdiction": "Canada (Federal)",
+      "name": "Corporations Canada (ISED)",
+      "tags": [
+        "official",
+        "kyb",
+        "ubo"
+      ],
+      "officialSite": "https://ised-isde.canada.ca/",
+      "searchUrl": "https://ised-isde.canada.ca/cc/lgcy/fdrlCrpSrch.html",
+      "apiAvailable": true,
+      "apiDetails": {
+        "baseUrl": "Federal Corporation API",
+        "docsUrl": "ISED developer resources",
+        "authType": "Varies",
+        "endpoints": "Real-time federal corp data + Individuals with Significant Control (ISC)",
+        "realTime": true,
+        "cost": "Free",
+        "notes": "ISC register (federal BO equivalent) since 2024."
+      },
+      "notes": "Canada's Business Registries (multi-province)."
+    },
+    {
+      "isoCode": "NZ",
+      "jurisdiction": "New Zealand",
+      "name": "Companies Office",
+      "tags": [
+        "official",
+        "kyb"
+      ],
+      "officialSite": "https://companiesoffice.govt.nz/",
+      "searchUrl": "https://companies-register.companiesoffice.govt.nz/",
+      "apiAvailable": true,
+      "apiDetails": {
+        "baseUrl": "Developer portal APIs",
+        "docsUrl": "Companies Office developer portal",
+        "authType": "Registration required",
+        "endpoints": "Entity search and data",
+        "realTime": true,
+        "cost": "Varies",
+        "notes": "No centralised public UBO register yet; shareholder data available."
+      },
+      "notes": ""
+    },
+    {
+      "isoCode": "GG",
+      "jurisdiction": "Guernsey",
+      "name": "Guernsey Registry",
+      "tags": [
+        "official",
+        "kyb",
+        "ubo"
+      ],
+      "officialSite": "https://www.guernseyregistry.com/",
+      "searchUrl": "https://portal.guernseyregistry.com/search",
+      "apiAvailable": false,
+      "apiDetails": null,
+      "notes": "BO register access via legitimate interest.",
+      "linkedRegulatorySource": "gg-gfsc-regulated-entities",
+      "extractionGuidance": {
+        "targetEntityType": "LegalPerson",
+        "prioritySchemaFields": [
+          "name.legalPersonName",
+          "operationalStatus",
+          "dateOfRegistration",
+          "dateOfIncorporation",
+          "dateOfDissolution",
+          "geographicAddress[]",
+          "companyIdentifiers[]",
+          "publicNotices[]",
+          "listedStatus"
+        ],
+        "registrySpecificPromptAddendum": "Guernsey portal mapping: Entity Status -> operationalStatus; Registration Date -> dateOfRegistration; Registered Office -> geographicAddress[REGISTERED_OFFICE]; Name History -> historical names; Section 357 notices -> publicNotices and struck-off status/date when present.",
+        "keyMappingHints": {
+          "Entity Number": "companyIdentifiers (CRN or OTHER)",
+          "Entity Status": "operationalStatus",
+          "Registration Date": "dateOfRegistration",
+          "Registered Office": "geographicAddress[REGISTERED_OFFICE]",
+          "Name History": "previous/historical names",
+          "Section 357": "publicNotices + dateOfDissolution"
+        },
+        "knownVisibleSections": [
+          "Entity Details",
+          "Name History",
+          "Registered Office",
+          "Public Notices",
+          "Filing History"
+        ]
+      }
+    },
+    {
+      "isoCode": "JE",
+      "jurisdiction": "Jersey",
+      "name": "JFSC Companies Registry",
+      "tags": [
+        "official",
+        "kyb",
+        "ubo",
+        "api"
+      ],
+      "officialSite": "https://www.jerseyfsc.org/registry/",
+      "searchUrl": "https://www.jerseyfsc.org/registry/",
+      "apiAvailable": true,
+      "apiDetails": {
+        "baseUrl": "https://www.jerseyfsc.org/umbraco/api/RegistryEntitiesSearch/GetResults (public) + full Registry API",
+        "docsUrl": "Contact RegistryAPI@jerseyfsc.org for provider API",
+        "authType": "None for basic public search JSON; API key for full",
+        "endpoints": {
+          "basicSearch": "JSON endpoint for name/number search"
+        },
+        "realTime": true,
+        "cost": "Basic free; detailed paid",
+        "notes": "Separate beneficial ownership register; access limited to legitimate interest / obliged entities."
+      },
+      "notes": "15 registers including companies. BO data restricted.",
+      "linkedRegulatorySource": "je-jfsc-regulated-entities"
+    },
+    {
+      "isoCode": "IM",
+      "jurisdiction": "Isle of Man",
+      "name": "Companies Registry",
+      "tags": [
+        "official",
+        "kyb",
+        "ubo"
+      ],
+      "officialSite": "https://www.gov.im/categories/business-and-industries/companies-registry/",
+      "searchUrl": "https://services.gov.im/companies-registry/",
+      "apiAvailable": false,
+      "apiDetails": null,
+      "notes": "Central beneficial ownership register. Access restricted (authorities / obliged entities). Planned public API not yet live.",
+      "linkedRegulatorySource": "im-iomfsa-register-search"
+    },
+    {
+      "isoCode": "KY",
+      "jurisdiction": "Cayman Islands",
+      "name": "Cayman Islands General Registry",
+      "tags": [
+        "official",
+        "kyb",
+        "ubo"
+      ],
+      "officialSite": "https://www.ciregistry.ky/",
+      "searchUrl": "https://www.ciregistry.ky/",
+      "apiAvailable": false,
+      "apiDetails": null,
+      "notes": "Separate Beneficial Ownership Register. Limited access (legitimate interest). No public API."
+    },
+    {
+      "isoCode": "BM",
+      "jurisdiction": "Bermuda",
+      "name": "Registrar of Companies",
+      "tags": [
+        "official",
+        "kyb",
+        "ubo"
+      ],
+      "officialSite": "https://www.gov.bm/department/registrar-companies",
+      "searchUrl": "https://www.registrarofcompanies.gov.bm/",
+      "apiAvailable": false,
+      "apiDetails": null,
+      "notes": "Beneficial ownership register moving to legitimate interest model (Q3 2026). Access requires account and fees. No public API."
+    },
+    {
+      "isoCode": "VG",
+      "jurisdiction": "British Virgin Islands (BVI)",
+      "name": "BVI FSC Registry of Corporate Affairs",
+      "tags": [
+        "official",
+        "kyb",
+        "ubo"
+      ],
+      "officialSite": "https://www.bvifsc.vg/registry-corporate-affairs",
+      "searchUrl": "https://publicsearch.bvifsc.vg/publicsearch/entity-search",
+      "apiAvailable": false,
+      "apiDetails": null,
+      "notes": "Beneficial Ownership Secure Search (BOSS) system. Legitimate interest access from April 2026 (US$75 fee + proof). No public API."
+    },
+    {
+      "isoCode": "US",
+      "jurisdiction": "United States",
+      "name": "State Secretaries of State + SEC EDGAR",
+      "tags": [
+        "official",
+        "kyb"
+      ],
+      "officialSite": "Varies by state",
+      "searchUrl": "State SOS portals + https://www.sec.gov/edgar",
+      "apiAvailable": false,
+      "apiDetails": {
+        "baseUrl": "Varies / Aggregators recommended",
+        "docsUrl": "N/A",
+        "authType": "N/A",
+        "notes": "No national registry or central BO register (FinCEN BOI reporting is separate and not public). Recommend aggregators."
+      },
+      "notes": "Highly fragmented \u2013 use aggregators."
+    },
+    {
+      "isoCode": "DE",
+      "jurisdiction": "Germany",
+      "name": "Handelsregister",
+      "tags": [
+        "official",
+        "kyb",
+        "ubo"
+      ],
+      "officialSite": "https://www.handelsregister.de/",
+      "searchUrl": "https://www.handelsregister.de/",
+      "apiAvailable": false,
+      "apiDetails": null,
+      "notes": "National BO register (part of EU BORIS). Legitimate interest access."
+    },
+    {
+      "isoCode": "FR",
+      "jurisdiction": "France",
+      "name": "Infogreffe / RCS",
+      "tags": [
+        "official",
+        "kyb",
+        "ubo"
+      ],
+      "officialSite": "https://www.infogreffe.fr/",
+      "searchUrl": "https://www.infogreffe.fr/",
+      "apiAvailable": false,
+      "apiDetails": null,
+      "notes": "BO data via legitimate interest (not general public). Aggregator APIs recommended."
+    },
+    {
+      "isoCode": "IN",
+      "jurisdiction": "India",
+      "name": "Ministry of Corporate Affairs (MCA)",
+      "tags": [
+        "official",
+        "kyb",
+        "api"
+      ],
+      "officialSite": "https://www.mca.gov.in/",
+      "searchUrl": "https://www.mca.gov.in/",
+      "apiAvailable": true,
+      "apiDetails": {
+        "baseUrl": "data.gov.in APIs",
+        "docsUrl": "MCA / data.gov.in",
+        "authType": "Varies",
+        "notes": "Public master data datasets + CIN/DIN verification. BO filings required but access restricted."
+      },
+      "notes": ""
+    }
+  ],
+  "aggregators": [
+    {
+      "name": "OpenCorporates",
+      "tags": [
+        "aggregator",
+        "kyb",
+        "ubo",
+        "api"
+      ],
+      "description": "World's largest open database (235M+ companies from 140+ official registries)",
+      "apiBaseUrl": "https://api.opencorporates.com/",
+      "docsUrl": "https://api.opencorporates.com/",
+      "authType": "API key (free tier available)",
+      "coverage": "200+ jurisdictions including GG, JE, IM, KY, BM, VG, GB, etc.",
+      "features": "Company search, officers, filings, provenance to official source. Includes BO/PSC where publicly available.",
+      "cost": "Free tier + commercial plans",
+      "notes": "Best starting point for global verification."
+    },
+    {
+      "name": "Kyckr",
+      "tags": [
+        "aggregator",
+        "kyb",
+        "ubo",
+        "api"
+      ],
+      "description": "Live access to 300+ official company registries (basic + UBO/shareholder data)",
+      "apiBaseUrl": "https://developer.kyckr.com/",
+      "docsUrl": "https://developer.kyckr.com/",
+      "authType": "API key",
+      "coverage": "Global including all offshore listed above",
+      "features": "Real-time registry data, UBO verification",
+      "cost": "Paid",
+      "notes": "Single API for global KYB/KYC with strong UBO coverage."
+    },
+    {
+      "name": "Global Database",
+      "tags": [
+        "aggregator",
+        "kyb",
+        "ubo",
+        "api"
+      ],
+      "description": "Direct from 100+ government registries (600M+ profiles)",
+      "apiBaseUrl": "https://www.globaldatabase.com/api",
+      "docsUrl": "https://www.globaldatabase.com/api",
+      "authType": "API key",
+      "coverage": "200+ countries",
+      "features": "Ownership, financials, real-time (including UBO where available)",
+      "cost": "Paid",
+      "notes": "Strong compliance focus."
+    },
+    {
+      "name": "Apify Global Company Search",
+      "tags": [
+        "aggregator",
+        "kyb",
+        "api"
+      ],
+      "description": "One API querying 82+ official sources (40+ countries + US states)",
+      "apiBaseUrl": "https://apify.com/lentic_clockss/global-company-search",
+      "docsUrl": "Apify actor docs",
+      "authType": "API token",
+      "coverage": "Includes EU, AU, CA, GB, US states, GLEIF",
+      "features": "Official government data",
+      "cost": "Usage-based",
+      "notes": "Good for multi-country automation."
+    },
+    {
+      "name": "Transparent Data",
+      "tags": [
+        "aggregator",
+        "kyb",
+        "ubo",
+        "api"
+      ],
+      "description": "EU-focused API from official company registers (100+ jurisdictions, RegTech/KYC/compliance data)",
+      "apiBaseUrl": "https://api.transparentdata.pl/",
+      "docsUrl": "https://apidoc.transparentdata.pl/company_registers_api.html",
+      "authType": "API key",
+      "coverage": "Europe + global (CZ, EE, FI, SK, UK, DK, NO, SE, PL, and 100+ others)",
+      "features": "Direct official register data, risk reduction, KYC acceleration (includes BO where accessible)",
+      "cost": "Contact sales (support@transparentdata.pl)",
+      "notes": "Specializes in public register data integration for Europe and beyond."
+    },
+    {
+      "name": "CompanyData (formerly BoldData)",
+      "tags": [
+        "aggregator",
+        "kyb",
+        "api"
+      ],
+      "description": "Global company data from public registries and trade registers (380M+ companies in 200+ countries)",
+      "apiBaseUrl": "https://companydata.com/ (Bold API)",
+      "docsUrl": "https://companydata.com/",
+      "authType": "API key (REST JSON)",
+      "coverage": "200+ countries worldwide",
+      "features": "Firmographic data, contacts, emails, websites, financials, real-time lookups (UBO where available)",
+      "cost": "Usage-based (free 2-week trial: 1,000 searches + 100 exports)",
+      "notes": "Rebranded from BoldData in 2025. Ideal for B2B data enrichment and KYB."
+    },
+    {
+      "name": "Sikoia",
+      "tags": [
+        "aggregator",
+        "kyb",
+        "ubo",
+        "aml",
+        "api"
+      ],
+      "description": "Unified Data Platform (UDP) for KYB/KYC verification and compliance orchestration",
+      "apiBaseUrl": "https://www.sikoia.com/access/api",
+      "docsUrl": "https://www.sikoia.com/access/api",
+      "authType": "API key",
+      "coverage": "Global (multiple registries and credit bureaus)",
+      "features": "Automated KYB, AML screening, data enrichment, transaction monitoring (strong UBO focus)",
+      "cost": "Enterprise / contact sales",
+      "notes": "Orchestrates multiple sources into a single API for financial services onboarding."
+    }
+  ],
+  "generalDirectories": [
+    {
+      "name": "OpenCorporates Registers",
+      "tags": [
+        "directory"
+      ],
+      "url": "https://opencorporates.com/registers",
+      "description": "Browse all 140+ jurisdictions with openness scores and direct official links."
+    },
+    {
+      "name": "ICAEW Company Information Sources",
+      "tags": [
+        "directory"
+      ],
+      "url": "https://www.icaew.com/library/research-guides/company-information/sources-by-jurisdiction",
+      "description": "Country-by-country official registry guide (100+ jurisdictions)."
+    },
+    {
+      "name": "EU BRIS",
+      "tags": [
+        "directory"
+      ],
+      "url": "https://e-justice.europa.eu/489/EN/business_registers__search_for_a_company_in_the_eu",
+      "description": "Cross-border EU company search."
+    }
+  ],
+  "leiValidationSources": [
+    {
+      "name": "GLEIF (Global Legal Entity Identifier)",
+      "tags": [
+        "lei",
+        "global"
+      ],
+      "description": "Global standard for unique legal entity identification (2M+ entities worldwide). Free public API for LEI search, validation, and Level 1/2 data (relationships, ownership).",
+      "apiBaseUrl": "https://api.gleif.org/",
+      "docsUrl": "https://www.gleif.org/en/lei-data/gleif-api",
+      "authType": "None (public)",
+      "features": "Full-text/fuzzy search, filters, LEI records with relationships",
+      "cost": "Free",
+      "notes": "Gold standard for standardized company verification across jurisdictions. Integrates with Open Ownership BO data."
+    }
+  ],
+  "beneficialOwnershipRegisters": [
+    {
+      "isoCode": "GB",
+      "jurisdiction": "United Kingdom",
+      "registryName": "Persons with Significant Control (PSC) Register",
+      "tags": [
+        "ubo",
+        "official",
+        "api"
+      ],
+      "officialSite": "https://find-and-update.company-information.service.gov.uk/",
+      "searchUrl": "Integrated into Companies House company profile",
+      "apiAvailable": true,
+      "apiDetails": {
+        "baseUrl": "https://api.company-information.service.gov.uk/",
+        "docsUrl": "https://developer-specs.company-information.service.gov.uk/companies-house-public-data-api/reference/persons-with-significant-control",
+        "authType": "API key (basic auth)",
+        "endpoints": {
+          "pscList": "/company/{company_number}/persons-with-significant-control",
+          "individualBO": "/company/{company_number}/persons-with-significant-control/individual-beneficial-owner/{psc_id}",
+          "corporateBO": "/company/{company_number}/persons-with-significant-control/corporate-entity-beneficial-owner/{psc_id}"
+        },
+        "realTime": true,
+        "cost": "Free",
+        "notes": "Public register. Full BO/PSC data via API."
+      },
+      "notes": "Publicly accessible BO register (PSC). Gold standard for transparency."
+    },
+    {
+      "isoCode": "IE",
+      "jurisdiction": "Ireland",
+      "registryName": "Central Register of Beneficial Ownership (RBO)",
+      "tags": [
+        "ubo",
+        "official"
+      ],
+      "officialSite": "https://rbo.gov.ie/",
+      "searchUrl": "https://rbo.gov.ie/",
+      "apiAvailable": false,
+      "apiDetails": null,
+      "notes": "Separate from CRO. Access for obliged entities and competent authorities. Legitimate interest applications possible."
+    },
+    {
+      "isoCode": "EU",
+      "jurisdiction": "European Union (multi-country)",
+      "registryName": "Beneficial Ownership Registers Interconnection System (BORIS)",
+      "tags": [
+        "ubo",
+        "official"
+      ],
+      "officialSite": "https://e-justice.europa.eu/topics/registers-business-insolvency-land/beneficial-ownership-registers-interconnection-system-boris_en",
+      "searchUrl": "https://webgate.ec.europa.eu/e-justice/38590/EN/beneficial_ownership_registers_interconnection_system_boris",
+      "apiAvailable": false,
+      "apiDetails": null,
+      "notes": "Interconnects national BO registers across EU/EEA. Access requires authorisation (legitimate interest or obliged entity status). PDF extracts only; no public API or bulk download."
+    },
+    {
+      "isoCode": "GG",
+      "jurisdiction": "Guernsey",
+      "registryName": "Guernsey Beneficial Ownership Register",
+      "tags": [
+        "ubo",
+        "official"
+      ],
+      "officialSite": "https://www.guernseyregistry.com/beneficialownership",
+      "searchUrl": "https://portal.guernseyregistry.com/",
+      "apiAvailable": false,
+      "apiDetails": null,
+      "notes": "Central register. Access via legitimate interest framework (2026 updates). Filing via authorised filers only."
+    },
+    {
+      "isoCode": "JE",
+      "jurisdiction": "Jersey",
+      "registryName": "Jersey Beneficial Ownership Register",
+      "tags": [
+        "ubo",
+        "official"
+      ],
+      "officialSite": "https://www.jerseyfsc.org/registry/beneficial-ownership-information/",
+      "searchUrl": "https://www.jerseyfsc.org/registry/",
+      "apiAvailable": false,
+      "apiDetails": null,
+      "notes": "Central register. Access limited to legitimate interest / regulated entities."
+    },
+    {
+      "isoCode": "IM",
+      "jurisdiction": "Isle of Man",
+      "registryName": "Isle of Man Beneficial Ownership Register",
+      "tags": [
+        "ubo",
+        "official"
+      ],
+      "officialSite": "https://www.gov.im/categories/business-and-industries/companies-registry/beneficial-ownership/",
+      "searchUrl": "https://services.gov.im/companies-registry/",
+      "apiAvailable": false,
+      "apiDetails": null,
+      "notes": "Central register. Access restricted to authorities and obliged entities."
+    },
+    {
+      "isoCode": "KY",
+      "jurisdiction": "Cayman Islands",
+      "registryName": "Cayman Islands Beneficial Ownership Register",
+      "tags": [
+        "ubo",
+        "official"
+      ],
+      "officialSite": "https://www.ciregistry.ky/beneficial-owner/",
+      "searchUrl": "https://www.ciregistry.ky/",
+      "apiAvailable": false,
+      "apiDetails": null,
+      "notes": "Maintained separately. Limited access (legitimate interest)."
+    },
+    {
+      "isoCode": "BM",
+      "jurisdiction": "Bermuda",
+      "registryName": "Bermuda Beneficial Ownership Register",
+      "tags": [
+        "ubo",
+        "official"
+      ],
+      "officialSite": "https://www.gov.bm/department/registrar-companies",
+      "searchUrl": "https://www.registrarofcompanies.gov.bm/",
+      "apiAvailable": false,
+      "apiDetails": null,
+      "notes": "Moving to legitimate interest model (Q3 2026). Access via Registrar."
+    },
+    {
+      "isoCode": "VG",
+      "jurisdiction": "British Virgin Islands (BVI)",
+      "registryName": "BVI Beneficial Ownership Register (BOSS)",
+      "tags": [
+        "ubo",
+        "official"
+      ],
+      "officialSite": "https://www.bvifsc.vg/registry-corporate-affairs",
+      "searchUrl": "https://publicsearch.bvifsc.vg/publicsearch/entity-search (basic); full BO via legitimate interest portal",
+      "apiAvailable": false,
+      "apiDetails": null,
+      "notes": "Beneficial Ownership Secure Search system. Legitimate interest access from 1 April 2026 (fee + evidence required). Exemptions available."
+    },
+    {
+      "name": "Open Ownership Register",
+      "tags": [
+        "ubo",
+        "global"
+      ],
+      "description": "Global open beneficial ownership database (BODS standard). Over 27M BO records for 9.6M+ companies. Mapped to LEI and OpenCorporates IDs.",
+      "apiBaseUrl": "https://register.openownership.org/",
+      "docsUrl": "https://www.openownership.org/en/map/",
+      "authType": "Public download / API access via datasets",
+      "coverage": "Global (140+ jurisdictions)",
+      "features": "Structured BO data downloads, entity relationships",
+      "cost": "Free",
+      "notes": "Excellent open source for BO transparency. Integrates with GLEIF."
+    }
+  ],
+  "cryptoExchangeVerification": [
+    {
+      "name": "ESMA MiCA CASP Register (EU)",
+      "tags": [
+        "crypto",
+        "official"
+      ],
+      "description": "Official EU register of authorised Crypto-Asset Service Providers (CASPs) under Markets in Crypto-Assets Regulation (MiCA). Includes authorised entities and non-compliant list.",
+      "officialSite": "https://www.esma.europa.eu/esmas-activities/digital-finance-and-innovation/markets-crypto-assets-regulation-mica",
+      "searchUrl": "https://www.esma.europa.eu/publications-and-data/databases-and-registers#MarketsinCrypto-AssetsRegulation(MiCA)",
+      "apiAvailable": false,
+      "apiDetails": null,
+      "features": "CSV downloads (CASPs + non-compliant entities), public search via national NCAs or tools like TheBanks.eu",
+      "cost": "Free (public register)",
+      "notes": "Central EU-wide verification for crypto exchanges/CASPs operating in EEA. Updated regularly; use alongside national company registries.",
+      "coverage": "EU/EEA"
+    },
+    {
+      "name": "FinCEN MSB Registrant Search (US)",
+      "tags": [
+        "crypto",
+        "official"
+      ],
+      "description": "Official U.S. Financial Crimes Enforcement Network (FinCEN) search for registered Money Services Businesses (MSBs), including most cryptocurrency exchanges and money transmitters.",
+      "officialSite": "https://www.fincen.gov/resources/msb-state-selector",
+      "searchUrl": "https://www.fincen.gov/resources/msb-state-selector",
+      "apiAvailable": false,
+      "apiDetails": null,
+      "features": "Web-based search by name, location, activities (includes virtual currency)",
+      "cost": "Free",
+      "notes": "Weekly updates. Many crypto exchanges must register as MSBs. No public API; web search only. Essential for U.S. verification.",
+      "coverage": "United States"
+    },
+    {
+      "name": "UK FCA Cryptoasset Register",
+      "tags": [
+        "crypto",
+        "official"
+      ],
+      "description": "UK Financial Conduct Authority register of cryptoasset businesses registered under the Money Laundering Regulations (MLRs).",
+      "officialSite": "https://www.fca.org.uk/firms/cryptoasset-register",
+      "searchUrl": "https://register.fca.org.uk/",
+      "apiAvailable": false,
+      "apiDetails": null,
+      "features": "Search for authorised crypto firms (exchanges/CASPs), including warnings list for non-registered entities",
+      "cost": "Free",
+      "notes": "Essential for UK verification. Check both registered list and warnings list.",
+      "coverage": "United Kingdom"
+    },
+    {
+      "name": "TheBanks.eu VASP / MiCA Search Tool",
+      "tags": [
+        "crypto",
+        "aggregator"
+      ],
+      "description": "Free public search tool aggregating national VASP registers and MiCA CASP data for crypto providers worldwide.",
+      "officialSite": "https://thebanks.eu/",
+      "searchUrl": "https://thebanks.eu/",
+      "apiAvailable": false,
+      "apiDetails": null,
+      "features": "Dedicated MiCA mode + VASP search across jurisdictions",
+      "cost": "Free (non-commercial use)",
+      "notes": "Handy aggregator for quick crypto license verification. Not official but pulls from regulators.",
+      "coverage": "Global (focus on VASP/MiCA jurisdictions)"
+    },
+    {
+      "name": "CoinMarketCap Exchange API",
+      "tags": [
+        "crypto",
+        "api"
+      ],
+      "description": "Market data API for cryptocurrency exchanges (listings, volume, trust scores). Useful for secondary verification of legitimacy and activity.",
+      "apiBaseUrl": "https://pro.coinmarketcap.com/api/v1",
+      "docsUrl": "https://pro.coinmarketcap.com/api/v1",
+      "authType": "API key",
+      "features": "Exchange map, market pairs, metadata (not regulatory license check)",
+      "cost": "Paid tiers",
+      "notes": "Complements official registries; good for market presence verification but not a substitute for regulatory status.",
+      "coverage": "Global"
+    }
+  ],
+  "corporateIntelligenceProviders": [
+    {
+      "name": "Dun & Bradstreet (D&B Direct+)",
+      "tags": [
+        "corporate_intel",
+        "kyb",
+        "ubo",
+        "api"
+      ],
+      "description": "Global business intelligence with D-U-N-S numbers, compliance verification, KYC reports, ownership data, and risk scoring across 200+ countries.",
+      "apiBaseUrl": "https://direct.dnb.com/",
+      "docsUrl": "https://developer.dnb.com/",
+      "authType": "API key / subscription",
+      "features": "Entity verification, UBO insights, compliance data packet, monitoring",
+      "cost": "Paid (enterprise tiers)",
+      "coverage": "Global (strong in US, EU, offshore)",
+      "notes": "Includes CMP_VRF_ID for verification; integrates well with registries."
+    },
+    {
+      "name": "Trulioo",
+      "tags": [
+        "corporate_intel",
+        "kyb",
+        "ubo",
+        "api"
+      ],
+      "description": "Global KYB platform with direct registry access and UBO verification.",
+      "apiBaseUrl": "https://developer.trulioo.com/",
+      "docsUrl": "https://developer.trulioo.com/",
+      "authType": "API key",
+      "features": "200+ countries, real-time KYB, UBO, sanctions screening",
+      "cost": "Paid",
+      "coverage": "Global",
+      "notes": "Strong for cross-border verification."
+    },
+    {
+      "name": "Creditsafe",
+      "tags": [
+        "corporate_intel",
+        "kyb",
+        "api"
+      ],
+      "description": "Largest single-source company database (430M+ companies) with credit/risk data and director information.",
+      "apiBaseUrl": "https://connect.creditsafe.com/",
+      "docsUrl": "https://doc.creditsafe.com/",
+      "authType": "API key",
+      "features": "Credit reports, filings, directors, risk scoring",
+      "cost": "Paid",
+      "coverage": "Global",
+      "notes": "Excellent for ongoing monitoring."
+    },
+    {
+      "name": "Moody's Orbis",
+      "tags": [
+        "corporate_intel",
+        "kyb",
+        "ubo"
+      ],
+      "description": "Deep corporate ownership and financial intelligence database used by banks and compliance teams.",
+      "apiBaseUrl": "https://www.moodys.com/",
+      "docsUrl": "Moody's Orbis API (enterprise)",
+      "authType": "Enterprise license",
+      "features": "UBO mapping, hierarchies, financials",
+      "cost": "Enterprise",
+      "coverage": "200+ jurisdictions",
+      "notes": "Best for complex ownership structures."
+    },
+    {
+      "name": "Sayari",
+      "tags": [
+        "corporate_intel",
+        "kyb",
+        "ubo",
+        "api"
+      ],
+      "description": "Global risk intelligence platform with direct registry access and advanced ownership graphs.",
+      "apiBaseUrl": "https://api.sayari.com/",
+      "docsUrl": "https://sayari.com/api",
+      "authType": "API key",
+      "features": "UBO mapping, sanctions/PEP screening, adverse media, trade data",
+      "cost": "Enterprise / usage-based",
+      "coverage": "Global (strong in high-risk & offshore jurisdictions)",
+      "notes": "Excellent for complex UBO discovery and compliance due diligence."
+    },
+    {
+      "name": "ComplyAdvantage",
+      "tags": [
+        "corporate_intel",
+        "kyb",
+        "aml",
+        "api"
+      ],
+      "description": "Leading KYB/AML platform with real-time registry checks, sanctions screening, and automated workflows.",
+      "apiBaseUrl": "https://api.complyadvantage.com/",
+      "docsUrl": "https://docs.complyadvantage.com/",
+      "authType": "API key",
+      "features": "KYB, UBO, PEP/sanctions, adverse media, ongoing monitoring",
+      "cost": "Enterprise",
+      "coverage": "Global",
+      "notes": "Strong orchestration layer for end-to-end compliance."
+    },
+    {
+      "name": "Middesk",
+      "tags": [
+        "corporate_intel",
+        "kyb",
+        "api"
+      ],
+      "description": "US-focused KYB platform with deep Secretary of State registry data and UBO verification.",
+      "apiBaseUrl": "https://api.middesk.com/",
+      "docsUrl": "https://middesk.com/developers",
+      "authType": "API key",
+      "features": "Business verification, UBO, tax IDs, sanctions screening",
+      "cost": "Usage-based",
+      "coverage": "United States (all 50 states)",
+      "notes": "Ideal complement for US companies; integrates well with global tools."
+    }
+  ],
+  "osintSources": [
+    {
+      "name": "OpenCorporates",
+      "tags": [
+        "osint",
+        "kyb",
+        "api"
+      ],
+      "description": "World's largest open database of company data (235M+ records from official registries).",
+      "apiBaseUrl": "https://api.opencorporates.com/",
+      "docsUrl": "https://api.opencorporates.com/",
+      "authType": "API key (free tier)",
+      "features": "Company search, officers, filings, BO where public",
+      "cost": "Free tier + paid",
+      "notes": "Core OSINT tool for company verification."
+    },
+    {
+      "name": "OCCRP Aleph",
+      "tags": [
+        "osint",
+        "investigative",
+        "ubo"
+      ],
+      "description": "Investigative database from the Organized Crime and Corruption Reporting Project (companies, people, offshore entities).",
+      "searchUrl": "https://aleph.occrp.org/",
+      "apiAvailable": true,
+      "apiBaseUrl": "https://aleph.occrp.org/api/",
+      "docsUrl": "https://docs.aleph.occrp.org/",
+      "authType": "Public API / researcher access",
+      "features": "Cross-entity search, document analysis, network mapping",
+      "cost": "Free (public)",
+      "notes": "Powerful for high-risk / investigative company checks."
+    },
+    {
+      "name": "ICIJ Offshore Leaks Database",
+      "tags": [
+        "osint",
+        "investigative",
+        "ubo"
+      ],
+      "description": "Public database of offshore entities from Panama Papers, Paradise Papers, and other ICIJ investigations.",
+      "searchUrl": "https://offshoreleaks.icij.org/",
+      "apiAvailable": false,
+      "features": "Historical offshore company and UBO data",
+      "cost": "Free",
+      "notes": "Excellent for cross-checking offshore structures and historical ownership."
+    }
+  ],
+  "extractionGuidance": {
+    "schemaReference": "OpenKYCAML Hybrid Extended v1.19.0",
+    "primaryTargetEntity": "LegalPerson",
+    "appleIntelligenceSystemPromptTemplate": "You are an expert KYB/KYC data extractor. You are given raw registry HTML/text and must return a single valid JSON object aligned to the OpenKYCAML schema target. Use exact field names/enums when known. Use ISO dates. If uncertain, omit or null fields. Return JSON only.",
+    "globalMappingRules": {
+      "searchUrlPrecedence": "Use searchUrl for live lookup; officialSite is informational fallback.",
+      "statusActive": [
+        "ACTIVE",
+        "LIVE"
+      ],
+      "statusStruckOff": [
+        "STRUCK OFF",
+        "VOLUNTARY STRIKE OFF",
+        "DISSOLVED",
+        "STRUCK_OFF"
+      ],
+      "registeredOffice": "Map to geographicAddress with addressType REGISTERED_OFFICE",
+      "nameHistory": "Map previous/historical names to name history arrays when available"
+    }
+  },
+  "regulatoryAndListedSources": [
+    {
+      "sourceId": "gb-fca-financial-services-register",
+      "sourceType": "regulatory",
+      "isoCode": "GB",
+      "jurisdiction": "United Kingdom",
+      "name": "Financial Conduct Authority (FCA) Financial Services Register",
+      "tags": [
+        "regulatory",
+        "official",
+        "kyb",
+        "authorised",
+        "warnings"
+      ],
+      "officialSite": "https://www.fca.org.uk/firms/financial-services-register",
+      "searchUrl": "https://register.fca.org.uk/s/",
+      "apiAvailable": false,
+      "notes": "Official UK regulated-firm/person register and warning source.",
+      "extractionGuidance": {
+        "targetEntityType": "LegalPerson",
+        "prioritySchemaFields": [
+          "entityGovernance.regulatoryStatus",
+          "entityGovernance.regulators",
+          "publicNotices[]"
+        ],
+        "registrySpecificPromptAddendum": "Extract FCA status, FRN, permissions, warnings, and regulator metadata."
+      }
+    },
+    {
+      "sourceId": "gg-gfsc-regulated-entities",
+      "sourceType": "regulatory",
+      "isoCode": "GG",
+      "jurisdiction": "Guernsey",
+      "name": "Guernsey Financial Services Commission (GFSC) Regulated Entities",
+      "tags": [
+        "regulatory",
+        "official",
+        "licensed",
+        "kyb"
+      ],
+      "officialSite": "https://www.gfsc.gg/",
+      "searchUrl": "https://www.gfsc.gg/commission/regulated-entities",
+      "apiAvailable": false,
+      "notes": "Official GFSC register of regulated entities.",
+      "extractionGuidance": {
+        "targetEntityType": "LegalPerson",
+        "prioritySchemaFields": [
+          "entityGovernance.regulatoryStatus",
+          "entityGovernance.regulators"
+        ],
+        "registrySpecificPromptAddendum": "Extract GFSC licence status/type and regulator details."
+      }
+    },
+    {
+      "sourceId": "je-jfsc-regulated-entities",
+      "sourceType": "regulatory",
+      "isoCode": "JE",
+      "jurisdiction": "Jersey",
+      "name": "Jersey Financial Services Commission (JFSC) Regulated Entities",
+      "tags": [
+        "regulatory",
+        "official",
+        "licensed",
+        "kyb"
+      ],
+      "officialSite": "https://www.jerseyfsc.org/registry/",
+      "searchUrl": "https://www.jerseyfsc.org/registry/",
+      "apiAvailable": false,
+      "notes": "JFSC registry and regulated entity lookup.",
+      "extractionGuidance": {
+        "targetEntityType": "LegalPerson",
+        "prioritySchemaFields": [
+          "entityGovernance.regulatoryStatus",
+          "entityGovernance.regulators"
+        ],
+        "registrySpecificPromptAddendum": "Extract JFSC registration/licensing status and numbers."
+      }
+    },
+    {
+      "sourceId": "im-iomfsa-register-search",
+      "sourceType": "regulatory",
+      "isoCode": "IM",
+      "jurisdiction": "Isle of Man",
+      "name": "Isle of Man Financial Services Authority (IOMFSA) Register Search",
+      "tags": [
+        "regulatory",
+        "official",
+        "licensed",
+        "kyb"
+      ],
+      "officialSite": "https://www.iomfsa.im/",
+      "searchUrl": "https://www.iomfsa.im/register-search/",
+      "apiAvailable": false,
+      "notes": "IOMFSA register search for regulated entities.",
+      "extractionGuidance": {
+        "targetEntityType": "LegalPerson",
+        "prioritySchemaFields": [
+          "entityGovernance.regulatoryStatus",
+          "entityGovernance.regulators"
+        ]
+      }
+    },
+    {
+      "sourceId": "gb-lse-price-explorer",
+      "sourceType": "listed",
+      "isoCode": "GB",
+      "jurisdiction": "United Kingdom",
+      "name": "London Stock Exchange (LSE) Price Explorer",
+      "tags": [
+        "listed",
+        "exchange",
+        "official",
+        "market"
+      ],
+      "officialSite": "https://www.londonstockexchange.com/",
+      "searchUrl": "https://www.londonstockexchange.com/live-markets/market-data-dashboard/price-explorer",
+      "apiAvailable": false,
+      "notes": "Listed issuer and instrument lookup.",
+      "extractionGuidance": {
+        "targetEntityType": "LegalPerson",
+        "prioritySchemaFields": [
+          "listedStatus",
+          "entityGovernance.listedStatus"
+        ]
+      }
+    },
+    {
+      "sourceId": "us-nasdaq-screener",
+      "sourceType": "listed",
+      "isoCode": "US",
+      "jurisdiction": "United States",
+      "name": "Nasdaq Market Activity Stock Screener",
+      "tags": [
+        "listed",
+        "exchange",
+        "official",
+        "market"
+      ],
+      "officialSite": "https://www.nasdaq.com/",
+      "searchUrl": "https://www.nasdaq.com/market-activity/stocks/screener",
+      "apiAvailable": false,
+      "notes": "Public Nasdaq listed-company lookup.",
+      "extractionGuidance": {
+        "targetEntityType": "LegalPerson",
+        "prioritySchemaFields": [
+          "listedStatus",
+          "entityGovernance.listedStatus"
+        ]
+      }
+    }
+  ],
+  "ibanValidationSources": [
+    {
+      "sourceId": "swift-iban-registry-txt",
+      "name": "SWIFT IBAN Registry (TXT)",
+      "tags": [
+        "iban",
+        "validation",
+        "official"
+      ],
+      "officialSite": "https://www.swift.com/standards/data-standards/iban",
+      "searchUrl": "https://www.swift.com/swift_resource/11971/download",
+      "apiAvailable": false,
+      "notes": "Official ISO 13616 IBAN structure registry. Use for country format/length guidance.",
+      "supportedCountries": [
+        "AD",
+        "AE",
+        "AT",
+        "AZ",
+        "BA",
+        "BE",
+        "BG",
+        "BH",
+        "BR",
+        "BY",
+        "CH",
+        "CR",
+        "CY",
+        "CZ",
+        "DE",
+        "DK",
+        "DO",
+        "EE",
+        "EG",
+        "ES",
+        "FI",
+        "FO",
+        "FR",
+        "GB",
+        "GE",
+        "GI",
+        "GL",
+        "GR",
+        "GT",
+        "HR",
+        "HU",
+        "IE",
+        "IL",
+        "IS",
+        "IT",
+        "JO",
+        "KW",
+        "KZ",
+        "LB",
+        "LC",
+        "LI",
+        "LT",
+        "LU",
+        "LV",
+        "MC",
+        "MD",
+        "ME",
+        "MK",
+        "MR",
+        "MT",
+        "MU",
+        "NL",
+        "NO",
+        "PK",
+        "PL",
+        "PS",
+        "PT",
+        "QA",
+        "RO",
+        "RS",
+        "SA",
+        "SC",
+        "SE",
+        "SI",
+        "SK",
+        "SM",
+        "ST",
+        "SV",
+        "TL",
+        "TN",
+        "TR",
+        "UA",
+        "VA",
+        "VG",
+        "XK"
+      ],
+      "validationCapabilities": [
+        "length",
+        "checkDigits",
+        "countryInference",
+        "bbanStructure"
+      ],
+      "confidenceTier": "official"
+    },
+    {
+      "sourceId": "swift-iban-registry-pdf",
+      "name": "SWIFT IBAN Registry (PDF)",
+      "tags": [
+        "iban",
+        "validation",
+        "official",
+        "reference"
+      ],
+      "officialSite": "https://www.swift.com/standards/data-standards/iban",
+      "searchUrl": "https://www.swift.com/swift_resource/9606/download",
+      "apiAvailable": false,
+      "notes": "Human-readable official IBAN structure reference.",
+      "validationCapabilities": [
+        "reference"
+      ],
+      "confidenceTier": "official"
+    },
+    {
+      "sourceId": "iban-com-structure",
+      "name": "IBAN.com Structure Reference",
+      "tags": [
+        "iban",
+        "validation",
+        "aggregator"
+      ],
+      "officialSite": "https://www.iban.com/",
+      "searchUrl": "https://www.iban.com/structure",
+      "apiAvailable": false,
+      "notes": "Secondary web-friendly IBAN format reference.",
+      "validationCapabilities": [
+        "length",
+        "countryInference"
+      ],
+      "confidenceTier": "trustedAggregator"
+    }
+  ],
+  "bankAndPaymentVerificationSources": [
+    {
+      "sourceId": "fca-fs-register",
+      "sourceType": "regulatory",
+      "isoCode": "GB",
+      "jurisdiction": "United Kingdom",
+      "name": "FCA Financial Services Register",
+      "tags": [
+        "bank",
+        "payments",
+        "regulatory",
+        "official"
+      ],
+      "officialSite": "https://www.fca.org.uk/firms/financial-services-register",
+      "searchUrl": "https://register.fca.org.uk/s/",
+      "apiAvailable": false,
+      "notes": "Official register for authorised firms and payment institutions in the UK.",
+      "supportedCountries": [
+        "GB"
+      ],
+      "validationCapabilities": [
+        "firmLookup",
+        "regulatoryStatus",
+        "licenseCheck"
+      ],
+      "confidenceTier": "official"
+    },
+    {
+      "sourceId": "fincen-msb-selector",
+      "sourceType": "regulatory",
+      "isoCode": "US",
+      "jurisdiction": "United States",
+      "name": "FinCEN MSB Registration Search",
+      "tags": [
+        "bank",
+        "payments",
+        "regulatory",
+        "official"
+      ],
+      "officialSite": "https://www.fincen.gov/",
+      "searchUrl": "https://www.fincen.gov/resources/msb-state-selector",
+      "apiAvailable": false,
+      "notes": "Official US money services business lookup for money transmitters and related entities.",
+      "supportedCountries": [
+        "US"
+      ],
+      "validationCapabilities": [
+        "entityLookup",
+        "registrationStatus"
+      ],
+      "confidenceTier": "official"
+    },
+    {
+      "sourceId": "ecb-payment-institutions",
+      "sourceType": "regulatory",
+      "isoCode": "EU",
+      "jurisdiction": "European Union",
+      "name": "EBA Register / Payment Institution Supervision Entry Point",
+      "tags": [
+        "bank",
+        "payments",
+        "regulatory",
+        "official"
+      ],
+      "officialSite": "https://www.eba.europa.eu/",
+      "searchUrl": "https://euclid.eba.europa.eu/register/pir/search",
+      "apiAvailable": false,
+      "notes": "EU supervisory register entry point for payment institutions and electronic money institutions.",
+      "validationCapabilities": [
+        "entityLookup",
+        "authorisationStatus"
+      ],
+      "confidenceTier": "official"
+    },
+    {
+      "sourceId": "thebanks-bank-search",
+      "sourceType": "bank",
+      "isoCode": "GLOBAL",
+      "jurisdiction": "Global",
+      "name": "TheBanks.eu Bank and VASP Search",
+      "tags": [
+        "bank",
+        "payments",
+        "vasp",
+        "aggregator"
+      ],
+      "officialSite": "https://thebanks.eu/",
+      "searchUrl": "https://thebanks.eu/",
+      "apiAvailable": false,
+      "notes": "Trusted secondary aggregator for bank and VASP lookups across multiple jurisdictions.",
+      "validationCapabilities": [
+        "entityLookup",
+        "countryFilter",
+        "vaspLookup"
+      ],
+      "confidenceTier": "trustedAggregator"
+    }
+  ]
+}

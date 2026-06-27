@@ -1,0 +1,15 @@
+{
+  "metadata": {
+    "currentVersion": "1.0",
+    "lastUpdated": "2026-04-21",
+    "description": "AI guidance catalog for on-device Apple Intelligence prompt templates and extraction rules."
+  },
+  "versions": [
+    {
+      "version": "1.0",
+      "file": "AI-Guidance-V1_0.json",
+      "lastUpdated": "2026-04-21",
+      "summary": "Initial AI guidance baseline for document processing, Guide AI review, and invoice extraction."
+    }
+  ]
+}
