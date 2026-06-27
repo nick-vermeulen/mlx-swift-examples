@@ -5,21 +5,50 @@ struct WorkbenchView: View {
     @Bindable var viewModel: WorkbenchViewModel
     @State private var isImporting = false
     @State private var isImportingAMLProject = false
+    @State private var showsInspector = true
 
     var body: some View {
         NavigationSplitView {
-            SidebarView(
-                viewModel: viewModel,
-                isImporting: $isImporting,
-                isImportingAMLProject: $isImportingAMLProject
-            )
-                .navigationTitle("MLXChatFoundation")
-        } content: {
+            SidebarView(viewModel: viewModel)
+                .navigationTitle("Workbench")
+        } detail: {
             OutputView(viewModel: viewModel)
                 .navigationTitle(viewModel.selectedTemplate.title)
-        } detail: {
+        }
+        .inspector(isPresented: $showsInspector) {
             InspectorView(viewModel: viewModel)
-                .navigationTitle("Prompt")
+                .navigationTitle("Inspector")
+        }
+        .toolbar {
+            ToolbarItemGroup(placement: .primaryAction) {
+                Button {
+                    isImporting = true
+                } label: {
+                    Label("Import Files", systemImage: "doc.badge.plus")
+                }
+
+                Button {
+                    isImportingAMLProject = true
+                } label: {
+                    Label("Import AML Project", systemImage: "folder.badge.plus")
+                }
+
+                Button {
+                    showsInspector.toggle()
+                } label: {
+                    Label("Inspector", systemImage: "sidebar.right")
+                }
+
+                Button {
+                    viewModel.generate()
+                } label: {
+                    Label(
+                        viewModel.isGenerating ? "Stop" : "Run",
+                        systemImage: viewModel.isGenerating ? "stop.fill" : "play.fill"
+                    )
+                }
+                .keyboardShortcut(.defaultAction)
+            }
         }
         .fileImporter(
             isPresented: $isImporting,
@@ -38,76 +67,46 @@ struct WorkbenchView: View {
 
 private struct SidebarView: View {
     @Bindable var viewModel: WorkbenchViewModel
-    @Binding var isImporting: Bool
-    @Binding var isImportingAMLProject: Bool
 
     var body: some View {
         List {
-            Section("Provider") {
-                Picker("Provider", selection: $viewModel.selectedProvider) {
-                    ForEach(ProviderKind.allCases) { provider in
-                        Text(provider.rawValue).tag(provider)
-                    }
-                }
-                .pickerStyle(.segmented)
-
-                if viewModel.selectedProvider == .mlx {
-                    Picker("MLX Model", selection: $viewModel.selectedMLXModel) {
-                        ForEach(MLXProvider.availableModels) { model in
-                            Text(model.displayName).tag(model)
-                        }
-                    }
-                }
-
-                Text(viewModel.currentProviderMessage)
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
-            }
-
             Section("Documents") {
-                Button {
-                    isImporting = true
-                } label: {
-                    Label("Import Files", systemImage: "doc.badge.plus")
-                }
-
-                Button {
-                    isImportingAMLProject = true
-                } label: {
-                    Label("Import AML Project", systemImage: "folder.badge.plus")
-                }
-
-                ForEach(viewModel.documents) { document in
-                    Button {
-                        viewModel.selectedDocument = document
-                    } label: {
-                        VStack(alignment: .leading, spacing: 4) {
-                            Text(document.displayName)
-                                .font(.headline)
-                            Text("\(document.kind.rawValue) • \(document.chunks.count) chunk(s)")
-                                .font(.caption)
-                                .foregroundStyle(.secondary)
-                        }
-                    }
-                }
-            }
-
-            Section("Prompt Catalog") {
-                ForEach(viewModel.compatibleTemplates) { template in
-                    Button {
-                        viewModel.selectedTemplate = template
-                    } label: {
-                        HStack {
+                if viewModel.documents.isEmpty {
+                    EmptySidebarRow(
+                        title: "No Documents",
+                        message: "Use the toolbar to import CSV, PDF, text, or JSON files."
+                    )
+                } else {
+                    ForEach(viewModel.documents) { document in
+                        SidebarSelectionButton(
+                            isSelected: viewModel.selectedDocument?.id == document.id
+                        ) {
+                            viewModel.selectedDocument = document
+                        } label: {
                             VStack(alignment: .leading, spacing: 4) {
-                                Text(template.title)
-                                Text(template.category.rawValue)
+                                Text(document.displayName)
+                                    .font(.headline)
+                                Text("\(document.kind.rawValue) • \(document.chunks.count) chunk(s)")
                                     .font(.caption)
                                     .foregroundStyle(.secondary)
                             }
-                            Spacer()
-                            if viewModel.selectedTemplate.id == template.id {
-                                Image(systemName: "checkmark")
-                            }
+                        }
+                    }
+                }
+            }
+
+            Section("Templates") {
+                ForEach(viewModel.compatibleTemplates) { template in
+                    SidebarSelectionButton(
+                        isSelected: viewModel.selectedTemplate.id == template.id
+                    ) {
+                        viewModel.selectedTemplate = template
+                    } label: {
+                        VStack(alignment: .leading, spacing: 4) {
+                            Text(template.title)
+                            Text(template.category.rawValue)
+                                .font(.caption)
+                                .foregroundStyle(.secondary)
                         }
                     }
                 }
@@ -116,7 +115,9 @@ private struct SidebarView: View {
             if !viewModel.amlProjects.isEmpty {
                 Section("AML Projects") {
                     ForEach(viewModel.amlProjects) { project in
-                        Button {
+                        SidebarSelectionButton(
+                            isSelected: viewModel.selectedAMLProject?.id == project.id
+                        ) {
                             viewModel.selectedAMLProject = project
                         } label: {
                             VStack(alignment: .leading, spacing: 4) {
@@ -130,6 +131,19 @@ private struct SidebarView: View {
                     }
                 }
             }
+
+            Section("Recent Runs") {
+                if viewModel.runHistory.isEmpty {
+                    EmptySidebarRow(
+                        title: "No Runs",
+                        message: "Run a template to record provider, output, and metrics."
+                    )
+                } else {
+                    ForEach(viewModel.runHistory.prefix(8)) { record in
+                        RunHistoryRow(record: record)
+                    }
+                }
+            }
         }
     }
 }
@@ -139,11 +153,11 @@ private struct OutputView: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            VStack(alignment: .leading, spacing: 10) {
+            VStack(alignment: .leading, spacing: 12) {
                 TextField("Ask a question over the selected context", text: $viewModel.question, axis: .vertical)
                     .textFieldStyle(.roundedBorder)
 
-                HStack {
+                HStack(spacing: 12) {
                     Button {
                         viewModel.generate()
                     } label: {
@@ -155,8 +169,16 @@ private struct OutputView: View {
                     .buttonStyle(.borderedProminent)
                     .keyboardShortcut(.defaultAction)
 
+                    Text(viewModel.selectedProvider.rawValue)
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+
                     if let metrics = viewModel.metrics {
-                        Text("\(metrics.outputTokens) output tokens • \(metrics.tokensPerSecond, specifier: "%.1f") tok/s")
+                        Text("\(metrics.outputTokens) output tokens")
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+
+                        Text("\(metrics.tokensPerSecond, specifier: "%.1f") tok/s")
                             .font(.caption)
                             .foregroundStyle(.secondary)
                     }
@@ -175,17 +197,17 @@ private struct OutputView: View {
             Divider()
 
             ScrollView {
-                Text(viewModel.output.isEmpty ? "Run a prompt to see local model output here." : viewModel.output)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .textSelection(.enabled)
-                    .font(.body.monospaced())
-                    .padding()
+                VStack(alignment: .leading, spacing: 12) {
+                    OutputHeader(viewModel: viewModel)
+
+                    Text(viewModel.output.isEmpty ? "Run a prompt to see local model output here." : viewModel.output)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .textSelection(.enabled)
+                        .font(.body.monospaced())
+                        .foregroundStyle(viewModel.output.isEmpty ? .secondary : .primary)
+                }
+                .padding()
             }
-
-            Divider()
-
-            RunHistoryView(records: viewModel.runHistory)
-                .frame(minHeight: 140, maxHeight: 220)
         }
     }
 }
@@ -197,6 +219,37 @@ private struct InspectorView: View {
         let assembly = viewModel.promptPreview
 
         List {
+            Section("Run Configuration") {
+                Picker("Provider", selection: $viewModel.selectedProvider) {
+                    ForEach(ProviderKind.allCases) { provider in
+                        Text(provider.rawValue).tag(provider)
+                    }
+                }
+                .pickerStyle(.segmented)
+
+                if viewModel.selectedProvider == .mlx {
+                    Picker("MLX Model", selection: $viewModel.selectedMLXModel) {
+                        ForEach(MLXProvider.availableModels) { model in
+                            Text(model.displayName).tag(model)
+                        }
+                    }
+                }
+
+                Text(viewModel.currentProviderMessage)
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+
+                LabeledContent("Prompt Tokens", value: "~\(assembly.estimatedTokens)")
+
+                if !assembly.warnings.isEmpty {
+                    ForEach(assembly.warnings, id: \.self) { warning in
+                        Label(warning, systemImage: "exclamationmark.triangle")
+                            .font(.caption)
+                            .foregroundStyle(.orange)
+                    }
+                }
+            }
+
             if viewModel.selectedTemplate.category == .aml {
                 AMLContextSection(viewModel: viewModel)
             }
@@ -214,47 +267,36 @@ private struct InspectorView: View {
 
                     ForEach(document.sections) { section in
                         ForEach(section.chunks) { chunk in
-                            Button {
-                                viewModel.toggleChunk(chunk.id)
-                            } label: {
-                                HStack(alignment: .top, spacing: 8) {
-                                    Image(systemName: chunk.isIncluded ? "checkmark.square.fill" : "square")
-                                        .foregroundStyle(chunk.isIncluded ? .blue : .secondary)
-                                    VStack(alignment: .leading, spacing: 4) {
-                                        Text(chunk.location)
-                                            .font(.headline)
-                                        Text(chunk.excerpt)
-                                            .font(.caption)
-                                            .foregroundStyle(.secondary)
-                                            .lineLimit(4)
-                                        Text("~\(chunk.estimatedTokens) tokens")
-                                            .font(.caption2)
-                                            .foregroundStyle(.tertiary)
-                                    }
+                            Toggle(isOn: Binding(
+                                get: { chunk.isIncluded },
+                                set: { _ in viewModel.toggleChunk(chunk.id) }
+                            )) {
+                                VStack(alignment: .leading, spacing: 4) {
+                                    Text(chunk.location)
+                                        .font(.headline)
+                                    Text(chunk.excerpt)
+                                        .font(.caption)
+                                        .foregroundStyle(.secondary)
+                                        .lineLimit(4)
+                                    Text("~\(chunk.estimatedTokens) tokens")
+                                        .font(.caption2)
+                                        .foregroundStyle(.tertiary)
                                 }
                             }
-                            .buttonStyle(.plain)
+                            .toggleStyle(.checkbox)
                         }
                     }
                 } else {
-                    Text("Import a CSV or PDF to select context chunks.")
+                    ContentUnavailableView(
+                        "No Context",
+                        systemImage: "doc.text.magnifyingglass",
+                        description: Text("Import a document to select chunks for the prompt.")
+                    )
                         .foregroundStyle(.secondary)
                 }
             }
 
             Section("Prompt Preview") {
-                Text("~\(assembly.estimatedTokens) prompt tokens")
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
-
-                if !assembly.warnings.isEmpty {
-                    ForEach(assembly.warnings, id: \.self) { warning in
-                        Label(warning, systemImage: "exclamationmark.triangle")
-                            .font(.caption)
-                            .foregroundStyle(.orange)
-                    }
-                }
-
                 Text(assembly.fullText)
                     .font(.caption.monospaced())
                     .textSelection(.enabled)
@@ -326,34 +368,94 @@ private struct AMLContextSection: View {
     }
 }
 
-private struct RunHistoryView: View {
-    let records: [RunRecord]
+private struct OutputHeader: View {
+    @Bindable var viewModel: WorkbenchViewModel
 
     var body: some View {
-        List(records) { record in
-            VStack(alignment: .leading, spacing: 4) {
-                HStack {
-                    Text(record.templateTitle)
-                        .font(.headline)
-                    Spacer()
-                    Text(record.provider.rawValue)
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
-                }
-                Text(record.startedAt.formatted(date: .abbreviated, time: .standard))
+        VStack(alignment: .leading, spacing: 4) {
+            Text("Output")
+                .font(.headline)
+            HStack(spacing: 8) {
+                Text(viewModel.selectedTemplate.expectedOutput.rawValue)
                     .font(.caption)
                     .foregroundStyle(.secondary)
-                if let error = record.error {
-                    Text(error)
-                        .font(.caption)
-                        .foregroundStyle(.red)
-                } else {
-                    Text(record.output)
+
+                if let document = viewModel.selectedDocument {
+                    Text(document.displayName)
                         .font(.caption)
                         .foregroundStyle(.secondary)
-                        .lineLimit(2)
+                        .lineLimit(1)
                 }
             }
+        }
+    }
+}
+
+private struct RunHistoryRow: View {
+    let record: RunRecord
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 4) {
+            HStack {
+                Text(record.templateTitle)
+                    .font(.headline)
+                    .lineLimit(1)
+                Spacer()
+                Text(record.provider.rawValue)
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            }
+            Text(record.startedAt.formatted(date: .abbreviated, time: .shortened))
+                .font(.caption)
+                .foregroundStyle(.secondary)
+            if let error = record.error {
+                Text(error)
+                    .font(.caption)
+                    .foregroundStyle(.red)
+                    .lineLimit(2)
+            } else {
+                Text(record.output)
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+                    .lineLimit(2)
+            }
+        }
+    }
+}
+
+private struct SidebarSelectionButton<Label: View>: View {
+    var isSelected: Bool
+    var action: () -> Void
+    @ViewBuilder var label: () -> Label
+
+    var body: some View {
+        Button(action: action) {
+            HStack(spacing: 8) {
+                label()
+                Spacer()
+                if isSelected {
+                    Image(systemName: "checkmark")
+                        .foregroundStyle(.tint)
+                }
+            }
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+    }
+}
+
+private struct EmptySidebarRow: View {
+    var title: String
+    var message: String
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 4) {
+            Text(title)
+                .font(.headline)
+                .foregroundStyle(.secondary)
+            Text(message)
+                .font(.caption)
+                .foregroundStyle(.secondary)
         }
     }
 }
