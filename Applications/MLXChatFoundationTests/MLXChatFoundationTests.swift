@@ -146,6 +146,41 @@ final class MLXChatFoundationTests: XCTestCase {
         XCTAssertFalse(result.contains("rows 2-2"))
     }
 
+    @MainActor
+    func testWorkbenchImportsMultipleIndividualDocumentsAndSelectsLast() throws {
+        let root = try makeTemporaryDirectory(named: "IndividualDocuments")
+        let markdownURL = root.appendingPathComponent("profile.md")
+        let jsonURL = root.appendingPathComponent("compliance.json")
+        try "# Profile\n\nImportant onboarding notes.".write(to: markdownURL, atomically: true, encoding: .utf8)
+        try #"{"risk":"low","status":"reviewed"}"#.write(to: jsonURL, atomically: true, encoding: .utf8)
+
+        let viewModel = WorkbenchViewModel()
+        viewModel.ingest(.success([markdownURL, jsonURL]))
+
+        XCTAssertNil(viewModel.errorMessage)
+        XCTAssertEqual(viewModel.documents.map(\.displayName), ["profile.md", "compliance.json"])
+        XCTAssertEqual(viewModel.selectedDocument?.displayName, "compliance.json")
+    }
+
+    func testDocumentIngestionSupportsMarkdownAndJSONFiles() throws {
+        let root = try makeTemporaryDirectory(named: "SupportedTextDocuments")
+        let markdownURL = root.appendingPathComponent("notes.markdown")
+        let jsonURL = root.appendingPathComponent("case.json")
+        try "## Notes\nCustomer supplied registry details.".write(to: markdownURL, atomically: true, encoding: .utf8)
+        try #"{"companyNumber":"12345"}"#.write(to: jsonURL, atomically: true, encoding: .utf8)
+
+        let ingestion = DocumentIngestionService()
+        let markdownDocument = try ingestion.ingest(url: markdownURL)
+        let jsonDocument = try ingestion.ingest(url: jsonURL)
+
+        XCTAssertEqual(markdownDocument.kind, .text)
+        XCTAssertEqual(markdownDocument.metadata["Extension"], "markdown")
+        XCTAssertEqual(markdownDocument.sections.first?.title, "Markdown content")
+        XCTAssertEqual(jsonDocument.kind, .text)
+        XCTAssertEqual(jsonDocument.metadata["Extension"], "json")
+        XCTAssertEqual(jsonDocument.sections.first?.title, "JSON content")
+    }
+
     func testAMLGudianceStoreDecodesSourceFixtures() {
         let store = AMLGuidanceStore(resourceRoot: amlResourceRoot)
 
@@ -225,5 +260,12 @@ final class MLXChatFoundationTests: XCTestCase {
 
         XCTAssertTrue(assembly.fullText.contains("What changed?"))
         XCTAssertFalse(assembly.fullText.contains("Should Not Render"))
+    }
+
+    private func makeTemporaryDirectory(named prefix: String) throws -> URL {
+        let root = FileManager.default.temporaryDirectory
+            .appendingPathComponent("\(prefix)-\(UUID().uuidString)", isDirectory: true)
+        try FileManager.default.createDirectory(at: root, withIntermediateDirectories: true)
+        return root
     }
 }

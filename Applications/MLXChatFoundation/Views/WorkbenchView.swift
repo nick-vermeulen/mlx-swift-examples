@@ -2,10 +2,49 @@ import SwiftUI
 import UniformTypeIdentifiers
 
 struct WorkbenchView: View {
+    private enum ImportMode {
+        case documents
+        case amlProject
+
+        var allowedContentTypes: [UTType] {
+            switch self {
+            case .documents:
+                Self.supportedDocumentContentTypes
+            case .amlProject:
+                [.folder]
+            }
+        }
+
+        var allowsMultipleSelection: Bool {
+            switch self {
+            case .documents:
+                true
+            case .amlProject:
+                false
+            }
+        }
+
+        private static let supportedDocumentContentTypes: [UTType] = [
+            .commaSeparatedText,
+            .pdf,
+            .plainText,
+            .text,
+            .json,
+            UTType(filenameExtension: "md") ?? .text,
+            UTType(filenameExtension: "markdown") ?? .text,
+        ]
+    }
+
     @Bindable var viewModel: WorkbenchViewModel
-    @State private var isImporting = false
-    @State private var isImportingAMLProject = false
+    @State private var importMode: ImportMode?
     @State private var showsInspector = true
+
+    private var isImporterPresented: Binding<Bool> {
+        Binding(
+            get: { importMode != nil },
+            set: { _ in }
+        )
+    }
 
     var body: some View {
         NavigationSplitView {
@@ -22,13 +61,13 @@ struct WorkbenchView: View {
         .toolbar {
             ToolbarItemGroup(placement: .primaryAction) {
                 Button {
-                    isImporting = true
+                    importMode = .documents
                 } label: {
                     Label("Import Files", systemImage: "doc.badge.plus")
                 }
 
                 Button {
-                    isImportingAMLProject = true
+                    importMode = .amlProject
                 } label: {
                     Label("Import AML Project", systemImage: "folder.badge.plus")
                 }
@@ -51,17 +90,20 @@ struct WorkbenchView: View {
             }
         }
         .fileImporter(
-            isPresented: $isImporting,
-            allowedContentTypes: [.commaSeparatedText, .pdf, .plainText, .text, .json],
-            allowsMultipleSelection: true,
-            onCompletion: viewModel.ingest
-        )
-        .fileImporter(
-            isPresented: $isImportingAMLProject,
-            allowedContentTypes: [.folder],
-            allowsMultipleSelection: false,
-            onCompletion: viewModel.ingestAMLProject
-        )
+            isPresented: isImporterPresented,
+            allowedContentTypes: importMode?.allowedContentTypes ?? ImportMode.documents.allowedContentTypes,
+            allowsMultipleSelection: importMode?.allowsMultipleSelection ?? true
+        ) { result in
+            switch importMode {
+            case .documents:
+                viewModel.ingest(result)
+            case .amlProject:
+                viewModel.ingestAMLProject(result)
+            case nil:
+                break
+            }
+            importMode = nil
+        }
     }
 }
 
